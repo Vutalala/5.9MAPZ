@@ -1,0 +1,144 @@
+
+#include <iostream>
+#include <string>
+#include <vector>
+#include <stack>
+using namespace std;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+
+    TreeNode(int x) {
+        val = x;
+        left = nullptr;
+        right = nullptr;
+    }
+};
+
+class Solution {
+public:
+    TreeNode* recoverFromPreorder(string traversal) {
+        stack<TreeNode*> st;
+
+        int i = 0;
+        int n = traversal.size();
+
+        while (i < n) {
+            // Визначаємо глибину вузла
+            int depth = 0;
+
+            while (i < n && traversal[i] == '-') {
+                depth++;
+                i++;
+            }
+
+            // Зчитуємо значення вузла
+            int value = 0;
+
+            while (i < n && traversal[i] >= '0' && traversal[i] <= '9') {
+                value = value * 10 + (traversal[i] - '0');
+                i++;
+            }
+
+            TreeNode* node = new TreeNode(value);
+
+            // Повертаємося до батьківського вузла
+            while (st.size() > depth) {
+                st.pop();
+            }
+
+            // Додаємо вузол до батьківського
+            if (!st.empty()) {
+                if (st.top()->left == nullptr) {
+                    st.top()->left = node;
+                } else {
+                    st.top()->right = node;
+                }
+            }
+
+            // Додаємо поточний вузол до стеку
+            st.push(node);
+        }
+
+        // Корінь залишається внизу стеку
+        while (st.size() > 1) {
+            st.pop();
+        }
+
+        return st.top();
+    }
+};
+
+// Допоміжна функція для виведення дерева у форматі рівнів
+void printTree(TreeNode* root) {
+    if (root == nullptr) {
+        cout << "[]";
+        return;
+    }
+
+    vector<TreeNode*> q;
+    q.push_back(root);
+
+    vector<string> result;
+
+    for (int i = 0; i < q.size(); i++) {
+        TreeNode* node = q[i];
+
+        if (node == nullptr) {
+            result.push_back("null");
+        } else {
+            result.push_back(to_string(node->val));
+            q.push_back(node->left);
+            q.push_back(node->right);
+        }
+    }
+
+    // Видаляємо зайві null у кінці
+    while (!result.empty() && result.back() == "null") {
+        result.pop_back();
+    }
+
+    cout << "[";
+
+    for (int i = 0; i < result.size(); i++) {
+        cout << result[i];
+
+        if (i + 1 < result.size()) {
+            cout << ",";
+        }
+    }
+
+    cout << "]";
+}
+
+int main() {
+    Solution solution;
+
+    // Приклад 1
+    string traversal1 = "1-2--3--4-5--6--7";
+    TreeNode* root1 = solution.recoverFromPreorder(traversal1);
+
+    cout << "Example 1: ";
+    printTree(root1);
+    cout << endl;
+
+    // Приклад 2
+    string traversal2 = "1-2--3---4-5--6---7";
+    TreeNode* root2 = solution.recoverFromPreorder(traversal2);
+
+    cout << "Example 2: ";
+    printTree(root2);
+    cout << endl;
+
+    // Приклад 3
+    string traversal3 = "1-401--349---90--88";
+    TreeNode* root3 = solution.recoverFromPreorder(traversal3);
+
+    cout << "Example 3: ";
+    printTree(root3);
+    cout << endl;
+
+    return 0;
+}
